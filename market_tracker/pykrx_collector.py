@@ -6,6 +6,7 @@ from typing import Any
 
 import pandas as pd
 
+from .krx_login import login_krx_once
 from .models import DailyMarketData, DerivativeData
 
 
@@ -50,13 +51,13 @@ class PykrxCollector:
                 "KRX_ID와 KRX_PW 환경변수가 필요합니다. 누락을 휴장일로 오인하지 않도록 수집을 중단합니다."
             )
 
-        # 자격 증명을 확인한 뒤 가져와야 pykrx가 인증 세션을 정상 초기화합니다.
+        # 로그인은 한 번만 합니다. 거절됐을 때 되풀이하면 계정이 잠길 수 있습니다.
+        if require_credentials:
+            login_krx_once(os.environ["KRX_ID"], os.environ["KRX_PW"])
+
         from pykrx import stock
-        from pykrx.website.comm.auth import get_auth_session
 
         self.stock = stock
-        if require_credentials and get_auth_session() is None:
-            raise RuntimeError("KRX 로그인에 실패했습니다. KRX_ID/KRX_PW를 확인하세요.")
 
     def is_trading_day(self, trading_date: date) -> bool:
         value = trading_date.strftime("%Y%m%d")
