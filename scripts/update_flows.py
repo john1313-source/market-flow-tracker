@@ -64,6 +64,10 @@ def main() -> int:
     market = config["market"]
     pages_path = ROOT / "docs" / "data" / "flows.csv"
 
+    known_dates = [value for value in read_flows(args.output)["date"] if value < trading_date.isoformat()]
+    if known_dates:
+        spot_collector.ensure_access(date.fromisoformat(max(known_dates)))
+
     if not args.no_gap_fill:
         missing_rows = collect_missing(config, spot_collector, args.output, trading_date)
         if missing_rows:

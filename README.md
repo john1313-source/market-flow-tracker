@@ -30,13 +30,7 @@
 
 ## 1. 로컬 설정 및 백필
 
-Python 3.11 환경에서 먼저 KRX 계정 환경변수를 설정한 뒤 실행합니다.
-
-```powershell
-# Windows PowerShell
-$env:KRX_ID = "내_ID"
-$env:KRX_PW = "내_비밀번호"
-```
+Python 3.11 환경에서 실행합니다. KRX 계정은 필요하지 않습니다.
 
 ```bash
 python -m venv .venv
@@ -66,8 +60,6 @@ python scripts/send_telegram.py --dry-run
 
 ### Secrets
 
-- `KRX_ID`: KRX 정보데이터시스템 로그인 ID
-- `KRX_PW`: KRX 정보데이터시스템 로그인 비밀번호
 - `BOT_TOKEN`: BotFather가 발급한 텔레그램 봇 토큰
 - `CHAT_ID`: 메시지를 받을 개인 또는 채널의 chat ID
 
@@ -77,7 +69,7 @@ python scripts/send_telegram.py --dry-run
 
 `DASHBOARD_URL` Variable을 생략하면 `config.yaml` 값이 사용됩니다. 봇이 채널에 보내는 경우 먼저 봇을 채널 관리자로 추가해야 합니다.
 
-2026년 현재 KRX 정보데이터시스템은 로그인 세션을 요구합니다. `pykrx==1.2.8`도 `KRX_ID`, `KRX_PW` 환경변수로 로그인합니다. 값이 없거나 로그인에 실패하면 빈 결과를 휴장일로 잘못 처리하지 않고 수집을 실패시킵니다.
+KRX는 2026-12-25부터 통계 조회의 로그인을 없앴으므로 계정 없이 수집합니다. 일일 수집은 먼저 이미 저장된 최근 거래일을 다시 조회해 보고, 값이 비어 있으면 차단이나 화면 개편으로 보고 휴장일로 처리하지 않고 실패시킵니다.
 
 ## 3. GitHub Pages 활성화
 
@@ -100,7 +92,7 @@ python scripts/send_telegram.py --dry-run
 
 ## KRX OTP와 폴백
 
-KRX 수집기는 pykrx의 인증 쿠키 세션을 공유하고, 화면별 Referer를 포함해 `generate.cmd`로 OTP를 발급받은 뒤 `download_csv/download.cmd`에 POST합니다. KRX 화면 개편에 대비해 `config.yaml`의 BLD 후보를 순서대로 시도합니다. OTP가 `LOGOUT`/오류 HTML을 반환하거나 CSV를 해석할 수 없으면 네이버 선물 페이지로 폴백하며 다음 열에 기록합니다.
+KRX 파생 수집기는 화면별 Referer를 포함해 `generate.cmd`로 OTP를 발급받은 뒤 `download_csv/download.cmd`에 POST합니다. KRX 화면 개편에 대비해 `config.yaml`의 BLD 후보를 순서대로 시도합니다. OTP가 `LOGOUT`/오류 HTML을 반환하거나 CSV를 해석할 수 없으면 네이버 선물 페이지로 폴백하며 다음 열에 기록합니다.
 
 - `derivative_source`: `krx`, `naver`, `unavailable`
 - `fallback_used`: `true` 또는 `false`

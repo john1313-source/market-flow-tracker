@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+import contextlib
 from datetime import date, timedelta
-import os
+import io
 from typing import Any
 
 import pandas as pd
 
-from .krx_login import login_krx_once
 from .models import DailyMarketData, DerivativeData
 
 
@@ -45,19 +45,22 @@ def _last_value(frame: pd.DataFrame, column: str) -> float | None:
 class PykrxCollector:
     def __init__(self, config: dict[str, Any]):
         self.config = config
-        require_credentials = bool(config.get("collector", {}).get("require_krx_credentials", True))
-        if require_credentials and not (os.getenv("KRX_ID") and os.getenv("KRX_PW")):
-            raise RuntimeError(
-                "KRX_ID와 KRX_PW 환경변수가 필요합니다. 누락을 휴장일로 오인하지 않도록 수집을 중단합니다."
-            )
-
-        # 로그인은 한 번만 합니다. 거절됐을 때 되풀이하면 계정이 잠길 수 있습니다.
-        if require_credentials:
-            login_krx_once(os.environ["KRX_ID"], os.environ["KRX_PW"])
-
-        from pykrx import stock
+        # KRX는 2026-12-25부터 로그인 없이 조회합니다. pykrx가 import 때 찍는 로그인 안내는 가립니다.
+        with contextlib.redirect_stdout(io.StringIO()):
+            from pykrx import stock
 
         self.stock = stock
+
+    def ensure_access(self, known_trading_date: date) -> None:
+        """이미 값이 있는 거래일을 다시 조회해 KRX가 데이터를 주는지 확인합니다.
+
+        pykrx는 차단이나 오류도 빈 결과로 돌려주므로, 확인하지 않으면 휴장일로 오인합니다.
+        """
+        if not self.is_trading_day(known_trading_date):
+            raise RuntimeError(
+                f"KRX가 거래일 {known_trading_date} 데이터를 주지 않습니다. "
+                "조회 차단이나 화면 개편일 수 있어 휴장일로 처리하지 않고 멈춥니다."
+            )
 
     def is_trading_day(self, trading_date: date) -> bool:
         value = trading_date.strftime("%Y%m%d")

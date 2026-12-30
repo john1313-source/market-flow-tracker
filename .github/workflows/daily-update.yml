@@ -32,9 +32,6 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 장 마감 데이터 수집
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: python scripts/update_flows.py
 
       - name: 변경 여부 확인

@@ -4,8 +4,6 @@ market:
   dividend_yield: 0.0180
 
 collector:
-  # 2026년 KRX 로그인 정책에 따라 pykrx와 OTP 수집 모두 계정 세션을 사용합니다.
-  require_krx_credentials: true
   request_timeout_seconds: 20
   request_interval_seconds: 0.4
   # 수집 실패로 빠진 거래일을 일일 실행 때 며칠 전까지 다시 채울지 (0이면 끔)

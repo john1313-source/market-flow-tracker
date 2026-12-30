@@ -55,24 +55,13 @@ class KrxDerivativesCollector:
         self.config = config
         self.collector_config = config.get("collector", {})
         self.timeout = float(self.collector_config.get("request_timeout_seconds", 20))
-        self.session = session or self._authenticated_session() or requests.Session()
+        self.session = session or requests.Session()
         self.session.headers.update(
             {
                 "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36",
                 "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.7",
             }
         )
-
-    @staticmethod
-    def _authenticated_session() -> requests.Session | None:
-        """pykrx가 만든 KRX 로그인 쿠키 세션을 OTP 요청에도 재사용합니다."""
-        try:
-            from pykrx.website.comm.auth import get_auth_session
-
-            auth_session = get_auth_session()
-            return None if auth_session is None else auth_session.session
-        except ImportError:
-            return None
 
     def _download_csv(self, bld: str, params: dict[str, str], referer: str) -> pd.DataFrame:
         payload = {
